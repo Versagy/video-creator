@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Основы видеопроизводства</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap');
+ 
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+ 
+  :root {
+    --bg: #0a0a0a;
+    --surface: #111;
+    --border: #222;
+    --text: #e8e0d4;
+    --muted: #666;
+    --accent1: #e8c547;
+    --accent2: #c4461e;
+    --accent3: #4a9eff;
+  }
+ 
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+ 
+  /* GRAIN */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 999; opacity: 0.6;
+  }
+ 
+  header {
+    padding: 60px 48px 40px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+ 
+  .logo-area h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(52px, 8vw, 96px);
+    line-height: 0.9;
+    letter-spacing: 2px;
+    color: var(--text);
+  }
+ 
+  .logo-area h1 span {
+    color: var(--accent1);
+  }
+ 
+  .logo-area p {
+    margin-top: 12px;
+    color: var(--muted);
+    font-size: 13px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+  }
+ 
+  .header-meta {
+    text-align: right;
+  }
+ 
+  .header-meta .big-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 64px;
+    color: var(--accent1);
+    line-height: 1;
+  }
+ 
+  .header-meta .small-label {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+ 
+  /* PROGRESS BAR */
+  .progress-bar-wrap {
+    padding: 20px 48px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+ 
+  .progress-label {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+ 
+  .progress-track {
+    flex: 1;
+    height: 2px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: visible;
+    position: relative;
+  }
+ 
+  .progress-fill {
+    height: 100%;
+    background: var(--accent1);
+    border-radius: 2px;
+    transition: width 0.6s ease;
+    width: 0%;
+  }
+ 
+  .progress-pct {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px;
+    color: var(--accent1);
+    min-width: 48px;
+    text-align: right;
+  }
+ 
+  /* MODULES GRID */
+  .modules {
+    padding: 48px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 2px;
+  }
+ 
+  .module {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 32px;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+ 
+  .module::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 3px;
+    height: 0;
+    background: var(--module-color, var(--accent1));
+    transition: height 0.3s ease;
+  }
+ 
+  .module:hover::before,
+  .module.active::before {
+    height: 100%;
+  }
+ 
+  .module:hover { border-color: #333; background: #141414; }
+  .module.done { opacity: 0.6; }
+  .module.done .module-num { text-decoration: line-through; }
+ 
+  .module-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 16px;
+  }
+ 
+  .module-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 13px;
+    letter-spacing: 3px;
+    color: var(--muted);
+  }
+ 
+  .module-tag {
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border: 1px solid;
+    border-color: var(--module-color, var(--accent1));
+    color: var(--module-color, var(--accent1));
+    border-radius: 2px;
+  }
+ 
+  .module-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 26px;
+    letter-spacing: 1px;
+    line-height: 1.1;
+    margin-bottom: 8px;
+    color: var(--text);
+  }
+ 
+  .module-subtitle {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 20px;
+    line-height: 1.5;
+  }
+ 
+  .topics {
+    display: none;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+ 
+  .module.active .topics { display: flex; }
+ 
+  .topic-item {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    font-size: 13px;
+    line-height: 1.5;
+    color: #aaa;
+    cursor: pointer;
+    transition: color 0.15s;
+  }
+ 
+  .topic-item:hover { color: var(--text); }
+ 
+  .topic-check {
+    width: 14px;
+    height: 14px;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    flex-shrink: 0;
+    margin-top: 2px;
+    transition: background 0.15s, border-color 0.15s;
+    display: flex; align-items: center; justify-content: center;
+  }
+ 
+  .topic-item.checked .topic-check {
+    background: var(--module-color, var(--accent1));
+    border-color: var(--module-color, var(--accent1));
+  }
+ 
+  .topic-item.checked .topic-check::after {
+    content: '✓';
+    font-size: 9px;
+    color: #000;
+    font-weight: bold;
+  }
+ 
+  .topic-item.checked span {
+    text-decoration: line-through;
+    color: var(--muted);
+  }
+ 
+  .module-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+  }
+ 
+  .duration {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 1px;
+  }
+ 
+  .expand-btn {
+    font-size: 11px;
+    color: var(--module-color, var(--accent1));
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+  }
+ 
+  /* TIPS FOOTER */
+  .tips-section {
+    margin: 0 48px 48px;
+    padding: 32px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+  }
+ 
+  .tips-section h3 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    color: var(--accent1);
+    margin-bottom: 20px;
+    letter-spacing: 2px;
+  }
+ 
+  .tips-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 16px;
+  }
+ 
+  .tip {
+    padding: 16px;
+    border-left: 2px solid var(--border);
+    font-size: 12px;
+    color: #888;
+    line-height: 1.6;
+  }
+ 
+  .tip strong {
+    display: block;
+    color: var(--text);
+    font-weight: 500;
+    margin-bottom: 4px;
+    font-size: 13px;
+  }
+ 
+  @media (max-width: 600px) {
+    header, .modules, .tips-section { padding: 24px; }
+    .progress-bar-wrap { padding: 16px 24px; }
+    .modules { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+ 
+<header>
+  <div class="logo-area">
+    <h1>ОСНОВЫ<br><span>МОНТАЖА</span></h1>
+    <p>Учебный план · Видеопроизводство</p>
+  </div>
+  <div class="header-meta">
+    <div class="big-num" id="doneCount">0</div>
+    <div class="small-label">модулей пройдено</div>
+  </div>
+</header>
+ 
+<div class="progress-bar-wrap">
+  <span class="progress-label">Прогресс</span>
+  <div class="progress-track">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+  <span class="progress-pct" id="progressPct">0%</span>
+</div>
+ 
+<div class="modules" id="modules"></div>
+ 
+<div class="tips-section">
+  <h3>// СОВЕТЫ ДЛЯ ПРАКТИКИ</h3>
+  <div class="tips-grid">
+    <div class="tip"><strong>Снимай каждый день</strong>Даже 5 минут практики на телефон лучше, чем теория без съёмки.</div>
+    <div class="tip"><strong>Пересматривай своё</strong>Разбирай собственные работы критически — что можно улучшить?</div>
+    <div class="tip"><strong>Анализируй фильмы</strong>Смотри со включённой паузой — разбирай кадры, свет, монтаж.</div>
+    <div class="tip"><strong>Правило 180°</strong>Всегда помни об оси действия — это самая частая ошибка новичков.</div>
+    <div class="tip"><strong>Звук = 50% картины</strong>Плохой звук портит даже красивое изображение. Инвестируй в микрофон.</div>
+    <div class="tip"><strong>Монтируй в ритм</strong>Попробуй смонтировать один ролик под музыку — сразу почувствуешь ритм резки.</div>
+  </div>
+</div>
+ 
+<script>
+const MODULES = [
+  {
+    color: '#e8c547',
+    tag: 'Старт',
+    title: 'ТЕОРИЯ КАДРА',
+    subtitle: 'Понимание изображения как языка',
+    duration: '~2 недели',
+    topics: [
+      'Правило третей и сетка кадра',
+      'Типы планов: общий, средний, крупный, деталь',
+      'Ракурсы: нормальный, нижний (лягушка), верхний (птица)',
+      'Движение в кадре: статика, панорама, трэкинг',
+      'Линия горизонта и баланс кадра',
+      'Глубина резкости: что в фокусе и зачем',
+      'Задание: снять 10 кадров разных типов планов',
+    ]
+  },
+  {
+    color: '#c4461e',
+    tag: 'Основы',
+    title: 'СВЕТ',
+    subtitle: 'Как свет формирует настроение и объём',
+    duration: '~2 недели',
+    topics: [
+      'Качество света: мягкий vs жёсткий',
+      'Направление: фронт, боковой, контровой (задний)',
+      'Трёхточечная схема освещения',
+      'Цветовая температура: тёплый/холодный',
+      'Натуральный свет: работа у окна и на улице',
+      'Экспозиция: ISO, выдержка, диафрагма',
+      'Задание: снять один портрет в 3 разных световых схемах',
+    ]
+  },
+  {
+    color: '#4a9eff',
+    tag: 'Техника',
+    title: 'ЗВУК',
+    subtitle: 'Запись и обработка чистого аудио',
+    duration: '~1.5 недели',
+    topics: [
+      'Типы микрофонов: петличка, пушка, конденсаторный',
+      'Уровни записи: избегаем клиппинга и шума',
+      'Акустика помещения: эхо, реверберация',
+      'Синхронизация звука и картинки (хлопушка)',
+      'Фоновый звук (атмосфера) и его роль',
+      'Базовая обработка: EQ, компрессор, шумодав',
+      'Задание: записать интервью с чистым звуком',
+    ]
+  },
+  {
+    color: '#a855f7',
+    tag: 'Монтаж',
+    title: 'ПРИНЦИПЫ РЕЗКИ',
+    subtitle: 'Логика и ритм монтажа',
+    duration: '~2 недели',
+    topics: [
+      'Правило 180 градусов (ось действия)',
+      'Правило 30 градусов при смене плана',
+      'Монтаж по взгляду и монтаж по движению',
+      'Jump cut и когда он уместен',
+      'Темп: быстрый монтаж vs медленный',
+      'J-cut и L-cut (звук опережает картинку)',
+      'Задание: смонтировать 60-секундную сцену из 15+ кусков',
+    ]
+  },
+  {
+    color: '#10b981',
+    tag: 'Нарратив',
+    title: 'СТОРИТЕЛЛИНГ',
+    subtitle: 'Как рассказать историю визуально',
+    duration: '~1.5 недели',
+    topics: [
+      'Три акта: завязка, развитие, развязка',
+      'Покажи — не рассказывай (show don\'t tell)',
+      'Визуальный ритм и пауза',
+      'Построение напряжения через монтаж',
+      'Музыка и её роль в эмоции',
+      'Типы видео: интервью, документальное, нарративное',
+      'Задание: снять 2-минутную историю без слов',
+    ]
+  },
+  {
+    color: '#f97316',
+    tag: 'Постпродакшн',
+    title: 'ЦВЕТ И ОБРАБОТКА',
+    subtitle: 'Финальный вид вашего видео',
+    duration: '~1.5 недели',
+    topics: [
+      'Цветокоррекция vs колорградинг: в чём разница',
+      'Работа с кривыми и колёсами цвета',
+      'LUT\'ы: что это и как применять',
+      'Экспорт: кодеки, разрешение, битрейт',
+      'Субтитры и типографика в видео',
+      'Программы: DaVinci Resolve (бесплатно) / Premiere Pro',
+      'Задание: сделать колорградинг своего лучшего ролика',
+    ]
+  },
+];
+ 
+const container = document.getElementById('modules');
+let completedTopics = JSON.parse(localStorage.getItem('filmplan_topics') || '{}');
+ 
+function countAll() {
+  return MODULES.reduce((a, m) => a + m.topics.length, 0);
+}
+ 
+function countDone() {
+  return Object.values(completedTopics).filter(Boolean).length;
+}
+ 
+function updateProgress() {
+  const total = countAll();
+  const done = countDone();
+  const pct = Math.round((done / total) * 100);
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressPct').textContent = pct + '%';
+ 
+  // Count completed modules
+  let modDone = 0;
+  MODULES.forEach((m, mi) => {
+    const allDone = m.topics.every((_, ti) => completedTopics[`${mi}-${ti}`]);
+    if (allDone) modDone++;
+  });
+  document.getElementById('doneCount').textContent = modDone;
+}
+ 
+MODULES.forEach((mod, mi) => {
+  const el = document.createElement('div');
+  el.className = 'module';
+  el.style.setProperty('--module-color', mod.color);
+ 
+  const topicsHTML = mod.topics.map((t, ti) => {
+    const key = `${mi}-${ti}`;
+    const checked = completedTopics[key] ? 'checked' : '';
+    return `<div class="topic-item ${checked}" data-key="${key}" onclick="toggleTopic(this, '${key}')">
+      <div class="topic-check"></div>
+      <span>${t}</span>
+    </div>`;
+  }).join('');
+ 
+  el.innerHTML = `
+    <div class="module-header">
+      <span class="module-num">// МОДУЛЬ ${String(mi+1).padStart(2,'0')}</span>
+      <span class="module-tag">${mod.tag}</span>
+    </div>
+    <div class="module-title">${mod.title}</div>
+    <div class="module-subtitle">${mod.subtitle}</div>
+    <div class="topics">${topicsHTML}</div>
+    <div class="module-footer">
+      <span class="duration">⏱ ${mod.duration}</span>
+      <button class="expand-btn" onclick="toggleModule(event, this.closest('.module'))">Открыть →</button>
+    </div>
+  `;
+ 
+  container.appendChild(el);
+});
+ 
+function toggleModule(e, el) {
+  e.stopPropagation();
+  const isActive = el.classList.contains('active');
+  document.querySelectorAll('.module').forEach(m => {
+    m.classList.remove('active');
+    m.querySelector('.expand-btn').textContent = 'Открыть →';
+  });
+  if (!isActive) {
+    el.classList.add('active');
+    el.querySelector('.expand-btn').textContent = 'Закрыть ↑';
+  }
+}
+ 
+function toggleTopic(el, key) {
+  el.classList.toggle('checked');
+  completedTopics[key] = el.classList.contains('checked');
+  try { localStorage.setItem('filmplan_topics', JSON.stringify(completedTopics)); } catch(e) {}
+  updateProgress();
+}
+ 
+updateProgress();
+</script>
+</body>
+</html>
